@@ -1,0 +1,58 @@
+# ─────────────────────────────────────────────────────────────────
+# RAG Pipeline — Configuration
+# ─────────────────────────────────────────────────────────────────
+
+# ── Pipeline Behaviour ─────────────────────────────────────────
+pipeline:
+  hallucination_check: true       # Enable hallucination detection node
+  max_retrieval_retries: 2        # Max query-rewrite + re-retrieval attempts
+  max_generation_retries: 1       # Max regeneration attempts if hallucinated
+
+# ── Embedding Model ────────────────────────────────────────────
+embedding:
+  provider: huggingface           # openai | huggingface | ollama
+  model_name: sentence-transformers/all-MiniLM-L6-v2
+  batch_size: 32
+  device: cpu                     # cpu | cuda
+
+# ── Vector Store ───────────────────────────────────────────────
+vectorstore:
+  backend: chroma                 # chroma | qdrant | faiss
+  collection_name: rag_collection
+  persist_dir: ./data/vectorstore
+
+  # Qdrant-specific (used only when backend: qdrant)
+  # qdrant_url: http://localhost:6333
+  # qdrant_api_key: YOUR_QDRANT_API_KEY
+
+# ── Text Splitter ──────────────────────────────────────────────
+splitter:
+  chunk_size: 512
+  chunk_overlap: 64
+  strategy: recursive             # recursive | sentence | token
+
+# ── Retrieval ──────────────────────────────────────────────────
+retrieval:
+  mode: hybrid                    # dense | sparse | hybrid
+  top_k: 5
+  score_threshold: 0.3
+  use_reranker: false
+
+  # Reranker (used only when use_reranker: true)
+  reranker_backend: cross-encoder
+  reranker_model: cross-encoder/ms-marco-MiniLM-L-6-v2
+  reranker_top_n: 3
+
+# ── LLM Generation ─────────────────────────────────────────────
+llm:
+  provider: ollama                # openai | anthropic | ollama
+  model_name: llama3.2
+  temperature: 0.2
+  max_tokens: 1024
+
+# ── API Server ─────────────────────────────────────────────────
+api:
+  host: 0.0.0.0
+  port: 8000
+  reload: true
+  log_level: info
